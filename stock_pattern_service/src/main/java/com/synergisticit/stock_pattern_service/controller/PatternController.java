@@ -3,6 +3,7 @@ package com.synergisticit.stock_pattern_service.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,13 +20,13 @@ public class PatternController {
 	PatternService patternService;
 
 	@GetMapping("/{symbol}")
-	List<StockPattern> getPatterns(@PathVariable String symbol) {
-		return patternService.getPatterns(symbol);
+	ResponseEntity<List<StockPattern>> getPatterns(@PathVariable String symbol) {
+		return ResponseEntity.ok(patternService.getPatterns(symbol));
 	}
 
 	@GetMapping("/{symbol}/{timeFrame}")
-	List<StockPattern> anayzeStock(@PathVariable String symbol, @PathVariable String timeFrame) {
+	ResponseEntity<List<StockPattern>> anayzeStock(@PathVariable String symbol, @PathVariable String timeFrame) {
 
-		return patternService.analyzeStock(symbol, timeFrame);
+		return ResponseEntity.ok(patternService.analyzeStock(symbol, timeFrame));
 	}
 }

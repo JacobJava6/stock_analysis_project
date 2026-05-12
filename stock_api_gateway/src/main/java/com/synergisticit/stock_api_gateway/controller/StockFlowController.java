@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,11 +19,10 @@ public class StockFlowController {
 
 	@Value("${fetcher.url}")
 	private String fetcherUrl;
-	
+
 	@Value("${analysis.url}")
 	private String analysisUrl;
-	
-	
+
 	@Value("${pattern.url}")
 	private String patternUrl;
 
@@ -38,30 +36,30 @@ public class StockFlowController {
 		Map[] pattern = new Map[0];
 		try {
 			try {
-				stockData = restTemplate.postForObject(fetcherUrl + "stocks/fetch" + symbol, null, Map.class);
+				stockData = restTemplate.getForObject(fetcherUrl + "/stocks/fetch/" + symbol, Map.class);
 				result.put("stockData", stockData);
 			} catch (Exception e) {
 				result.put("stockDataError", "Fetcher Service Failed: " + e.getMessage());
 			}
-			
-			//====================Analysis Service================
+
+			// ====================Analysis Service================
 			try {
-				avg = restTemplate.getForObject(analysisUrl +"/analysis/average/"+symbol, BigDecimal.class);
-				change = restTemplate.getForObject(analysisUrl +"/analysis/changePercent/"+symbol, BigDecimal.class);
+				avg = restTemplate.getForObject(analysisUrl + "/analysis/average/" + symbol, BigDecimal.class);
+				change = restTemplate.getForObject(analysisUrl + "/analysis/dailyChange/" + symbol, BigDecimal.class);
 				Map<String, Object> analysisResult = new HashMap<>();
 				analysisResult.put("averagePrice", avg);
 				analysisResult.put("dailyChangePercent", change);
-				
+
 				result.put("analysis", analysisResult);
-			}catch(Exception e) {
+			} catch (Exception e) {
 				result.put("analysisError", "Analysis Service Failed: " + e.getMessage());
 			}
-			
-			//====================Pattern Service================
+
+			// ====================Pattern Service================
 			try {
-				pattern = restTemplate.postForObject(patternUrl, "patterns/analyze"+symbol, null, Map[].class);
+				pattern = restTemplate.getForObject(patternUrl + "/patterns/" + symbol + "/1D", Map[].class);
 				result.put("pattern", pattern);
-			}catch(Exception e) {
+			} catch (Exception e) {
 				result.put("patternError", "Pattern Service Failed: " + e.getMessage());
 			}
 

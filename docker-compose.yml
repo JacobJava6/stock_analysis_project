@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  stock_api_gateway:
+    build: ./stock_api_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - ANALYSIS_SERVICE_HOST=stock_analysis_service
+      - FETCHER_SERVICE_HOST=stock_fetcher_service
+      - PATTERN_SERVICE_HOST=stock_pattern_service
+    depends_on:
+      - stock_analysis_service
+      - stock_fetcher_service
+      - stock_pattern_service
+    networks:
+      - stock_network
+
+  stock_analysis_service:
+    build: ./stock_analysis_service
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_URL=${DB_URL}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - FETCHER_SERVICE_HOST=stock_fetcher_service
+    networks:
+      - stock_network
+
+  stock_fetcher_service:
+    build: ./stock_fetcher_service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_URL=${DB_URL}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - FINNHUB_API_KEY=${FINNHUB_API_KEY}
+    networks:
+      - stock_network
+
+  stock_pattern_service:
+    build: ./stock_pattern_service
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_URL=${DB_URL}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - ANALYSIS_SERVICE_HOST=stock_analysis_service
+    networks:
+      - stock_network
+
+networks:
+  stock_network:
+    driver: bridge
