@@ -1,22 +1,20 @@
-version: '3.8'
-
 services:
-  stock_api_gateway:
+  stock-api-gateway:
     build: ./stock_api_gateway
     ports:
       - "8080:8080"
     environment:
-      - ANALYSIS_SERVICE_HOST=stock_analysis_service
-      - FETCHER_SERVICE_HOST=stock_fetcher_service
-      - PATTERN_SERVICE_HOST=stock_pattern_service
+      - FETCHER_SERVICE_HOST=stock-fetcher-service
+      - ANALYSIS_SERVICE_HOST=stock-analysis-service
+      - PATTERN_SERVICE_HOST=stock-pattern-service
     depends_on:
-      - stock_analysis_service
-      - stock_fetcher_service
-      - stock_pattern_service
+      - stock-analysis-service
+      - stock-fetcher-service
+      - stock-pattern-service
     networks:
       - stock_network
 
-  stock_analysis_service:
+  stock-analysis-service:
     build: ./stock_analysis_service
     ports:
       - "8082:8082"
@@ -24,11 +22,11 @@ services:
       - DB_URL=${DB_URL}
       - DB_USER=${DB_USER}
       - DB_PASS=${DB_PASS}
-      - FETCHER_SERVICE_HOST=stock_fetcher_service
+      - FETCHER_SERVICE_HOST=stock-fetcher-service
     networks:
       - stock_network
 
-  stock_fetcher_service:
+  stock-fetcher-service:
     build: ./stock_fetcher_service
     ports:
       - "8081:8081"
@@ -40,7 +38,7 @@ services:
     networks:
       - stock_network
 
-  stock_pattern_service:
+  stock-pattern-service:
     build: ./stock_pattern_service
     ports:
       - "8083:8083"
@@ -48,7 +46,7 @@ services:
       - DB_URL=${DB_URL}
       - DB_USER=${DB_USER}
       - DB_PASS=${DB_PASS}
-      - ANALYSIS_SERVICE_HOST=stock_analysis_service
+      - ANALYSIS_SERVICE_HOST=stock-analysis-service
     networks:
       - stock_network
 
